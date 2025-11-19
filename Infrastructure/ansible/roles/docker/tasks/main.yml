@@ -1,0 +1,31 @@
+- name: Update all packages
+  yum:
+    name: "*"
+    state: latest
+
+- name: Install Docker
+  yum:
+    name: docker
+    state: present
+
+- name: Enable and start Docker
+  systemd:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Add ec2-user to docker group
+  user:
+    name: ec2-user
+    groups: docker
+    append: yes
+
+- name: Configure Docker metrics endpoint
+  copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "metrics-addr": "0.0.0.0:9323",
+        "experimental": true
+      }
+  notify: Restart Docker
